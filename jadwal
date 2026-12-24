@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=yes">
+<title>Jadwal Pertandingan - Siginjai Event</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="flex flex-col min-h-screen">
+<script type="module">
+import{initializeApp as _0x1a}from"https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import{getDatabase as _0x1b,ref as _0x1c,onValue as _0x1e}from"https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+const _0xw=window,_0xd=document;
+_0xd.addEventListener("contextmenu",e=>e.preventDefault());
+_0xd.addEventListener("keydown",e=>{if(e.key==="F12"||(e.ctrlKey&&e.shiftKey&&["I","J","C"].includes(e.key.toUpperCase()))||(e.ctrlKey&&["U","S"].includes(e.key.toUpperCase())))e.preventDefault();});
+
+const _0xst=_0xd.createElement("style");
+_0xst.textContent=`@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap');body{font-family:'Montserrat',sans-serif;background-color:#f8fafc;color:#0f172a;margin:0}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}.custom-scroll{overflow:auto}.custom-scroll::-webkit-scrollbar{height:8px;width:8px}.custom-scroll::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:10px}.gugur-block{background-color:#e2e8f0!important;color:#94a3b8!important}.gugur-text{text-decoration:line-through;opacity:.7}@media print{.no-print{display:none!important}body{background-color:#fff!important}.min-h-screen,.h-screen{min-height:auto!important;height:auto!important}.flex-1{flex:none!important}.overflow-hidden,.custom-scroll{overflow:visible!important}.shadow-lg,.shadow-sm{box-shadow:none!important}@page{margin:1cm;size:A4 portrait}table{width:100%!important;border-collapse:collapse!important;page-break-inside:auto}tr{page-break-inside:avoid!important;page-break-after:auto}thead{display:table-header-group!important}th,td{border:1px solid #94a3b8!important}th.bg-blue-700{background-color:#1d4ed8!important;color:#fff!important}th.bg-red-700{background-color:#b91c1c!important;color:#fff!important}th.bg-slate-800{background-color:#1e293b!important;color:#fff!important}.bg-blue-600{background-color:#2563eb!important;color:#fff!important}.bg-red-600{background-color:#dc2626!important;color:#fff!important}.border-blue-600{border-color:#2563eb!important}.border-red-600{border-color:#dc2626!important}}`;
+_0xd.head.appendChild(_0xst);
+
+_0xd.body.innerHTML=`<header class="bg-white shadow-sm border-b border-slate-200 p-4 md:py-6 px-4 md:px-10 flex justify-between items-center z-10 sticky top-0" id="main-header"><img src="https://iili.io/D5XxRsky.jpg" alt="Logo Kiri" class="h-12 w-12 md:h-20 md:w-20 object-contain shadow-md rounded-full border-2 border-slate-100"><div class="text-center flex-1 px-4"><h1 class="text-sm md:text-2xl font-black uppercase text-amber-600 tracking-wider">Jadwal Pertandingan</h1><h2 class="text-xs md:text-xl font-extrabold text-slate-800 mt-1 uppercase tracking-widest">Siginjai Event</h2><p id="header-gel-info" class="text-[10px] md:text-sm font-semibold text-slate-500 mt-1 uppercase"></p></div><img src="https://iili.io/TbZdLKck.png" alt="Logo Kanan" class="h-12 w-12 md:h-20 md:w-20 object-contain shadow-md rounded-full border-2 border-slate-100"></header><div class="p-4 flex flex-col md:flex-row justify-between items-center gap-3 bg-slate-50 border-b border-slate-200 no-print"><div class="flex flex-wrap items-center justify-center gap-2 font-bold text-xs"><button onclick="prevPage()" class="px-4 py-2 bg-slate-200 rounded hover:bg-slate-300 transition-colors cursor-pointer"><i class="fas fa-chevron-left"></i></button><span id="page-info" class="px-4 py-2 bg-white border border-slate-200 rounded shadow-sm">Hal 1 / 1</span><button onclick="nextPage()" class="px-4 py-2 bg-slate-200 rounded hover:bg-slate-300 transition-colors cursor-pointer"><i class="fas fa-chevron-right"></i></button><span class="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-slate-200 rounded shadow-sm text-[10px] uppercase tracking-wider"><span id="conn-dot" class="w-2 h-2 rounded-full bg-amber-400"></span><span id="conn-text" class="text-slate-500 font-black">SYNC</span></span></div><div class="relative w-full md:w-72"><i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i><input type="text" id="search-input" oninput="onSearchInput()" placeholder="Cari partai, nama, kontingen, kelas..." class="w-full bg-white border border-slate-200 rounded-xl pl-8 pr-3 py-2 text-xs font-semibold text-slate-700 outline-none focus:border-amber-500 shadow-sm"></div><button onclick="cetakPDF()" class="w-full md:w-auto bg-amber-600 text-white font-black text-xs px-6 py-3 rounded-xl shadow-md hover:bg-amber-700 active:scale-95 transition-all flex items-center justify-center gap-2 border-b-4 border-amber-800 cursor-pointer"><i class="fas fa-print text-lg"></i> CETAK PDF</button></div><div class="flex-1 p-4 md:px-10 overflow-hidden flex flex-col"><div class="bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden flex-1 flex flex-col"><div class="overflow-x-auto custom-scroll flex-1"><table class="w-full text-left border-collapse min-w-[800px]"><thead class="bg-slate-800 text-white uppercase text-[10px] tracking-wider"><tr><th class="p-3 text-center border-r border-slate-700 w-12">No</th><th class="p-3 text-center border-r border-slate-700 w-24">Fase</th><th class="p-3 text-center border-r border-slate-700 w-20">Partai</th><th class="p-3 text-center border-r border-slate-700 bg-blue-700 w-64">Sudut Biru</th><th class="p-3 text-center border-r border-slate-700">Kelas Tanding</th><th class="p-3 text-center border-r border-slate-700 bg-red-700 w-64">Sudut Merah</th><th class="p-3 text-center w-36">Score</th></tr></thead><tbody id="table-body" class="text-xs font-semibold text-slate-700"></tbody></table></div></div></div>`;
+
+const _0xp1="\x72\x79\x61\x6e\x2d\x6a\x61\x6d\x62\x69",_0xp2="\x70\x65\x6e\x63\x61\x6b\x5f\x73\x63\x6f\x72\x69\x6e\x67\x5f\x73\x74\x61\x74\x65";
+const _0xcf={
+  apiKey:"\x41\x49\x7a\x61\x53\x79"+"\x44\x74\x6d\x38\x6c\x64\x6a\x35\x57\x68"+"qxk4qyCGoVUAqUxPm1uaqFo",
+  authDomain:_0xp1+".\x66\x69\x72\x65\x62\x61\x73\x65\x61\x70\x70.\x63\x6f\x6d",
+  databaseURL:"\x68\x74\x74\x70\x73\x3a\x2f\x2f"+_0xp1+"\x2d\x64\x65\x66\x61\x75\x6c\x74\x2d\x72\x74\x64\x62.asia-southeast1.firebasedatabase.app",
+  projectId:_0xp1,
+  storageBucket:_0xp1+".\x66\x69\x72\x65\x62\x61\x73\x65\x73\x74\x6f\x72\x61\x67\x65.\x61\x70\x70",
+  messagingSenderId:"\x31\x30\x33\x37\x39\x34"+"\x38\x37\x34\x39\x35\x32",
+  appId:"\x31\x3a\x31\x30\x33\x37\x39\x34\x38\x37\x34\x39\x35\x32\x3a\x77\x65\x62\x3a"+"c20bc39c516ae2dbe3167d"
+};
+
+const _0xup=new URLSearchParams(_0xw.location.search),_0xmc=(_0xup.get("gel")||"").trim().toUpperCase(),_0xrp=_0xmc?`${_0xp2}_${_0xmc}`:_0xp2;
+const _0xgi=_0xd.getElementById("header-gel-info");if(_0xgi&&_0xmc)_0xgi.innerText=`Gelanggang ${_0xmc}`;
+
+const _0xap=_0x1a(_0xcf),_0xdb=_0x1b(_0xap),_0xdr=_0x1c(_0xdb,_0xrp),_0xcr=_0x1c(_0xdb,".info/connected");
+
+let _0xam=[],_0xfm=[],_0xld=null,_0xpl={},_0xcp=1;
+const _0xip=20;
+let _0xipr=false;
+
+function _0xta(v){if(!v)return[];if(Array.isArray(v))return v;if(typeof v==="object")return Object.keys(v).sort((a,b)=>Number(a)-Number(b)).map(k=>v[k]).filter(x=>x!==undefined&&x!==null);return[];}
+function _0xma(mr,ix){if(!mr||ix<0)return null;if(Array.isArray(mr))return mr[ix]||null;if(typeof mr==="object")return mr[ix]||mr[String(ix)]||null;return null;}
+
+_0x1e(_0xcr,s=>{
+  const on=Boolean(s.val()),dt=_0xd.getElementById("conn-dot"),tx=_0xd.getElementById("conn-text");
+  if(dt)dt.className=on?"w-2 h-2 rounded-full bg-emerald-500 animate-pulse":"w-2 h-2 rounded-full bg-rose-500";
+  if(tx){tx.innerText=on?"ONLINE":"OFFLINE";tx.className=on?"text-emerald-600 font-black":"text-rose-600 font-black";}
+});
+
+_0x1e(_0xdr,s=>{
+  const d=s.val();_0xld=d;
+  if(d&&d.matches){
+    _0xam=_0xta(d.matches).filter(m=>m&&(m.m||m.b)).sort((a,b)=>(parseInt(a.p,10)||0)-(parseInt(b.p,10)||0));
+    _0xbt();_0xar();
+  }else{_0xam=[];_0xar();}
+});
+
+function _0xcs(st,sd){
+  const sc=st?.[sd];if(!sc||sc.dis||sc.ud||sc.wmp)return 0;
+  const j1=_0xta(sc.juri?.j1).reduce((a,b)=>a+(Number(b)||0),0),j2=_0xta(sc.juri?.j2).reduce((a,b)=>a+(Number(b)||0),0),j3=_0xta(sc.juri?.j3).reduce((a,b)=>a+(Number(b)||0),0);
+  const tot=[j1,j2,j3].sort((a,b)=>a-b)[1]||0,pm={binaan1:0,binaan2:0,teguran1:1,teguran2:2,peringatan1:5,peringatan2:10};
+  let tp=0;_0xta(sc.penHistory).forEach(i=>{tp+=(pm[i?.type]||0);});
+  return tot+(Number(sc.jat)||0)-tp;
+}
+
+function _0ximl(m){
+  if(!_0xld||!m||m.status==="selesai")return false;
+  const bx=Number(_0xld.bertandingIdx);if(isNaN(bx)||bx<0)return false;
+  const am=_0xma(_0xld.matches,bx);
+  if(am&&am.p!==undefined)return String(am.p)===String(m.p);
+  return String(bx+1)===String(m.p);
+}
+
+function _0xims(m){
+  if(!_0xld||!m||m.status==="selesai")return false;
+  const px=Number(_0xld.persiapanIdx);if(isNaN(px)||px<0)return false;
+  const pm=_0xma(_0xld.matches,px);
+  if(pm&&pm.p!==undefined)return String(pm.p)===String(m.p);
+  return String(px+1)===String(m.p);
+}
+
+function _0xgs(m){
+  if(_0ximl(m)){
+    const sb=_0xld.biru||{},sm=_0xld.merah||{},nb=_0xcs(_0xld,"biru"),nm=_0xcs(_0xld,"merah");
+    return{blue:(sb.dis||m.disB)?"DISK":sb.ud?"UD":sb.wmp?"WMP":String(nb),red:(sm.dis||m.disM)?"DISK":sm.ud?"UD":sm.wmp?"WMP":String(nm),live:true,done:false};
+  }
+  if(m.status==="selesai"){
+    return{blue:m.disB?"DISK":String(m.totalB??m.sb??m.scoreB??0),red:m.disM?"DISK":String(m.totalM??m.sm??m.scoreM??0),live:false,done:true};
+  }
+  return{blue:"-",red:"-",live:false,done:false};
+}
+
+function _0xbt(){
+  _0xpl={};const sn=s=>(s||"").toUpperCase().trim();
+  _0xam.forEach(m=>{
+    const mb=(m.b||"").match(/PEMENANG PARTAI (\d+)/i),mm=(m.m||"").match(/PEMENANG PARTAI (\d+)/i);
+    if(mb)_0xpl[parseInt(mb[1],10)]=m.p;if(mm)_0xpl[parseInt(mm[1],10)]=m.p;
+  });
+  [..._0xam].sort((a,b)=>(parseInt(a.p,10)||0)-(parseInt(b.p,10)||0)).forEach(m=>{
+    if(!_0xpl[m.p]){
+      const ns=[],bn=sn(m.b),mn=sn(m.m);
+      if(bn&&bn!=="BYE"&&!bn.includes("PEMENANG"))ns.push(bn);
+      if(mn&&mn!=="BYE"&&!mn.includes("PEMENANG"))ns.push(mn);
+      for(const pn of ns){
+        const nm=_0xam.find(l=>(parseInt(l.p,10)||0)>(parseInt(m.p,10)||0)&&l.kelas===m.kelas&&l.cat===m.cat&&l.gender===m.gender&&(sn(l.b)===pn||sn(l.m)===pn));
+        if(nm){_0xpl[m.p]=nm.p;break;}
+      }
+    }
+  });
+}
+
+function _0xgp(m){
+  const rf=String(m?.fase||"").trim().toUpperCase();
+  if(rf)return{name:rf,class:"text-black"};
+  let dp=0,ci=m.p;
+  while(_0xpl[ci]){dp++;ci=_0xpl[ci];}
+  if(dp===0)return{name:"FINAL",class:"text-black"};
+  if(dp===1)return{name:"SEMI FINAL",class:"text-black"};
+  if(dp===2)return{name:"PEREMPAT FINAL",class:"text-black"};
+  return{name:"PENYISIHAN",class:"text-black"};
+}
+
+_0xw.onSearchInput=function(){_0xcp=1;_0xfr();_0xar();};
+_0xw.prevPage=function(){if(_0xcp>1){_0xcp--;_0xfr();_0xrt();}};
+_0xw.nextPage=function(){const tp=Math.max(1,Math.ceil(_0xfm.length/_0xip));if(_0xcp<tp){_0xcp++;_0xfr();_0xrt();}};
+
+function _0xfr(){_0xd.getElementById("table-body").innerHTML="";}
+function _0xar(){
+  const kw=(_0xd.getElementById("search-input")?.value||"").trim().toLowerCase();
+  _0xfm=!kw?_0xam:_0xam.filter(m=>`${m.p} ${m.fase} ${m.b} ${m.kb} ${m.m} ${m.km} ${m.kelas} ${m.cat} ${m.gender}`.toLowerCase().includes(kw));
+  _0xrt();
+}
+
+function _0xrt(){
+  const tb=_0xd.getElementById("table-body"),pi=_0xd.getElementById("page-info");
+  if(_0xfm.length===0){
+    tb.innerHTML=`<tr><td colspan="7" class="text-center p-10 text-slate-400 font-bold uppercase">${_0xam.length===0?"Data Pertandingan Belum Tersedia":"Partai Tidak Ditemukan"}</td></tr>`;
+    pi.innerText="Hal 1 / 1";return;
+  }
+  const tp=Math.max(1,Math.ceil(_0xfm.length/_0xip));
+  if(_0xcp>tp)_0xcp=tp;
+  pi.innerText=`Hal ${_0xcp} / ${tp}`;
+  let pm=[],si=0;
+  if(_0xipr)pm=_0xfm;else{si=(_0xcp-1)*_0xip;pm=_0xfm.slice(si,si+_0xip);}
+  if(tb.children.length!==pm.length||tb.children[0]?.children.length===1){
+    tb.innerHTML="";
+    pm.forEach(()=>{
+      const tr=_0xd.createElement("tr");
+      tr.className="border-b border-slate-200 hover:bg-slate-50 transition-colors duration-200";
+      tr.innerHTML='<td class="col-no p-3 border-r border-slate-200 text-center font-bold text-slate-500"></td><td class="col-phase p-3 border-r border-slate-200 text-center text-[10px] font-black uppercase leading-tight"></td><td class="col-partai p-3 border-r border-slate-200 text-center font-black text-lg text-slate-700"></td><td class="col-blue-box p-3 border-r border-slate-200 text-center transition-colors"><div class="col-blue-name font-black text-sm uppercase"></div><div class="col-blue-kontingen text-[9px] mt-1 font-semibold opacity-90"></div></td><td class="p-3 border-r border-slate-200 text-center"><span class="col-kelas bg-slate-100 px-3 py-1 rounded border border-slate-200 font-bold uppercase text-[10px] text-slate-600 whitespace-nowrap"></span></td><td class="col-red-box p-3 border-r border-slate-200 text-center transition-colors"><div class="col-red-name font-black text-sm uppercase"></div><div class="col-red-kontingen text-[9px] mt-1 font-semibold opacity-90"></div></td><td class="p-3 text-center"><div class="flex flex-col items-center justify-center gap-1"><div class="flex items-center justify-center gap-1.5"><div class="col-blue-score min-w-[2.2rem] h-7 px-1.5 bg-white border-2 border-blue-600 rounded shadow-sm flex items-center justify-center font-black text-xs text-blue-700"></div><span class="text-slate-400 font-bold text-[10px]">-</span><div class="col-red-score min-w-[2.2rem] h-7 px-1.5 bg-white border-2 border-red-600 rounded shadow-sm flex items-center justify-center font-black text-xs text-red-700"></div></div><span class="col-score-status hidden text-[8px] font-black uppercase px-2 py-0.5 rounded-full"></span></div></td>';
+      tb.appendChild(tr);
+    });
+  }
+
+  pm.forEach((m,ix)=>{
+    const tr=tb.children[ix],gi=_0xipr?(ix+1):(si+ix+1),pd=_0xgp(m),sc=_0xgs(m),iq=!sc.live&&!sc.done&&_0xims(m),is=m.status==="selesai";
+    const bg=is&&(m.winnerSide==="merah"||m.winnerSide==="none"||m.disB),rg=is&&(m.winnerSide==="biru"||m.winnerSide==="none"||m.disM);
+    const bbc=bg?"gugur-block":"bg-blue-600 text-white",btc=bg?"gugur-text":"",rbc=rg?"gugur-block":"bg-red-600 text-white",rtc=rg?"gugur-text":"";
+    tr.className=sc.live?"border-b-2 border-emerald-400 bg-emerald-50/40 transition-colors duration-200":"border-b border-slate-200 hover:bg-slate-50 transition-colors duration-200";
+    tr.querySelector(".col-no").innerText=gi;
+    tr.querySelector(".col-phase").className=`col-phase p-3 border-r border-slate-200 text-center text-[10px] font-black uppercase leading-tight ${pd.class}`;
+    tr.querySelector(".col-phase").innerHTML=pd.name.replace(" ","<br>");
+    tr.querySelector(".col-partai").innerText=m.p||"-";
+    tr.querySelector(".col-kelas").innerText=`${m.kelas||""} ${m.cat||""} ${m.gender||""}`.trim()||"-";
+    tr.querySelector(".col-blue-box").className=`col-blue-box p-3 border-r border-slate-200 text-center transition-colors ${bbc}`;
+    tr.querySelector(".col-blue-name").className=`col-blue-name font-black text-sm uppercase ${btc}`;
+    tr.querySelector(".col-blue-name").innerText=m.b||"BYE";
+    tr.querySelector(".col-blue-kontingen").className=`col-blue-kontingen text-[9px] mt-1 font-semibold opacity-90 ${btc}`;
+    tr.querySelector(".col-blue-kontingen").innerText=m.kb||"-";
+    tr.querySelector(".col-red-box").className=`col-red-box p-3 border-r border-slate-200 text-center transition-colors ${rbc}`;
+    tr.querySelector(".col-red-name").className=`col-red-name font-black text-sm uppercase ${rtc}`;
+    tr.querySelector(".col-red-name").innerText=m.m||"BYE";
+    tr.querySelector(".col-red-kontingen").className=`col-red-kontingen text-[9px] mt-1 font-semibold opacity-90 ${rtc}`;
+    tr.querySelector(".col-red-kontingen").innerText=m.km||"-";
+    const bs=tr.querySelector(".col-blue-score"),rs=tr.querySelector(".col-red-score"),sb=tr.querySelector(".col-score-status");
+    bs.innerText=sc.blue;rs.innerText=sc.red;
+    if(sc.live){
+      bs.className="col-blue-score min-w-[2.2rem] h-7 px-1.5 bg-blue-600 border-2 border-blue-700 rounded shadow-sm flex items-center justify-center font-black text-xs text-white";
+      rs.className="col-red-score min-w-[2.2rem] h-7 px-1.5 bg-red-600 border-2 border-red-700 rounded shadow-sm flex items-center justify-center font-black text-xs text-white";
+      sb.className="col-score-status inline-block text-[8px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-500 text-white animate-pulse no-print";sb.innerText="LIVE";
+    }else if(sc.done){
+      bs.className=`col-blue-score min-w-[2.2rem] h-7 px-1.5 bg-white border-2 ${bg?"border-slate-300 text-slate-400":"border-blue-600 text-blue-700"} rounded shadow-sm flex items-center justify-center font-black text-xs`;
+      rs.className=`col-red-score min-w-[2.2rem] h-7 px-1.5 bg-white border-2 ${rg?"border-slate-300 text-slate-400":"border-red-600 text-red-700"} rounded shadow-sm flex items-center justify-center font-black text-xs`;
+      sb.className="col-score-status inline-block text-[8px] font-black uppercase px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700";sb.innerText="SELESAI";
+    }else if(iq){
+      bs.className="col-blue-score min-w-[2.2rem] h-7 px-1.5 bg-white border-2 border-blue-600 rounded shadow-sm flex items-center justify-center font-black text-xs text-blue-700";
+      rs.className="col-red-score min-w-[2.2rem] h-7 px-1.5 bg-white border-2 border-red-600 rounded shadow-sm flex items-center justify-center font-black text-xs text-red-700";
+      sb.className="col-score-status inline-block text-[8px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 no-print";sb.innerText="SIAP";
+    }else{
+      bs.className="col-blue-score min-w-[2.2rem] h-7 px-1.5 bg-white border-2 border-blue-600 rounded shadow-sm flex items-center justify-center font-black text-xs text-blue-700";
+      rs.className="col-red-score min-w-[2.2rem] h-7 px-1.5 bg-white border-2 border-red-600 rounded shadow-sm flex items-center justify-center font-black text-xs text-red-700";
+      sb.className="col-score-status hidden";sb.innerText="";
+    }
+  });
+}
+
+_0xw.cetakPDF=function(){
+  if(_0xfm.length===0){alert("Tidak ada data jadwal untuk dicetak!");return;}
+  _0xipr=true;_0xfr();_0xrt();
+  setTimeout(()=>{_0xw.print();},400);
+};
+_0xw.onafterprint=function(){_0xipr=false;_0xfr();_0xrt();};
+</script>
+</body>
+</html>
